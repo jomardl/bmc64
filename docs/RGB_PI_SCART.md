@@ -58,6 +58,7 @@ a stick, with no card in the slot:
 - With no usable SD card, BMC64 looks for a stick that has `machines.txt` at its top level, for up
   to 10 seconds. Add ` boot_usb=true` to the first line of `cmdline.txt` to try the stick first,
   which is better with a faulty card slot. If there is no such stick it still uses the SD card.
+- Every kernel you switch to has to come from this branch. The stock ones stop without an SD card.
 - The Pi's own bootloader must be able to start from USB. On the Pi 4 that is the default from the
   [3 September 2020 bootloader](https://github.com/raspberrypi/rpi-eeprom/blob/master/firmware-2711/release-notes.md)
   on.
