@@ -62,8 +62,9 @@ public:
 
   // Where the sound goes (the audio_out option): HDMI, falling back to the
   // headphone jack if the display takes no sound (Auto); HDMI; or the
-  // headphone jack (the Pi 400 and 5 have none: HDMI there).
-  enum class Output { Auto, Hdmi, Headphones };
+  // headphone jack (the Pi 400 and 5 have none: HDMI there); or GPIO 18 and
+  // 19 of the Pi 4 and 400 (dpi_audio).
+  enum class Output { Auto, Hdmi, Headphones, Gpio };
 
   // Core 0, at start up. VOLUME is 0..100 percent.
   bool Initialize(CInterruptSystem *pInterrupt, int volume, Output output);

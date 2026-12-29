@@ -400,9 +400,15 @@ void ViceScreenApp::SetupGPIOForInput() {
 
 // Setup GPIO pins for DPI
 void ViceScreenApp::SetupGPIOForDPI() {
+  // With dpi_audio, GPIO 18 and 19 carry the analog sound (PWM0 and PWM1,
+  // ALT5) for adapters wired that way, like the RGB-Pi SCART cable. Only for
+  // 18-bit formats that leave these pins free (dpi_output_format=6).
+  bool audio = mViceOptions.DPIAudioEnabled();
   for (int i=0; i< 28; i++) {
-    DPIPins[i] =
-      new CGPIOPin(i, GPIOModeAlternateFunction2, &mGPIOManager);
+    TGPIOMode mode = audio && (i == 18 || i == 19)
+                         ? GPIOModeAlternateFunction5
+                         : GPIOModeAlternateFunction2;
+    DPIPins[i] = new CGPIOPin(i, mode, &mGPIOManager);
   }
 }
 

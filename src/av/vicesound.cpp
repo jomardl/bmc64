@@ -23,6 +23,7 @@
 #include "vicesound.h"
 
 #include "sound.h"
+#include "../viceoptions.h"
 
 #include <circle/sched/scheduler.h>
 #include <circle/timer.h>
@@ -44,6 +45,12 @@ bool ViceSound::Start(CInterruptSystem *pInterrupt, TVCHIQSoundDestination Desti
   } else if (Destination == VCHIQSoundDestinationHeadphones) {
     output = Pi4Sound::Output::Headphones;
   }
+#if RASPPI == 4
+  const ViceOptions *options = ViceOptions::Get();
+  if (options->DPIEnabled() && options->DPIAudioEnabled()) {
+    output = Pi4Sound::Output::Gpio;
+  }
+#endif
   return s_Sound.Initialize(pInterrupt, 100, output);
 }
 

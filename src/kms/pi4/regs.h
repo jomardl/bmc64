@@ -21,7 +21,8 @@
 // alpha mode.
 //
 // Addresses and register fields of the BCM2711's display hardware used by
-// the direct display driver: the HVS, pixel valves 2 and 4, HDMI0 and HDMI1.
+// the direct display driver: the HVS, pixel valves 0 (DPI), 2 and 4, HDMI0
+// and HDMI1.
 //
 // Sources: the BCM2711 device tree (addresses) and the behaviour of the
 // Linux vc4 display driver (registers, fields and values).
@@ -174,6 +175,19 @@ const uint32_t MuxNoSwap = 8;
 // INTSTAT
 const uint32_t VfpStart = Bit(7);
 } // namespace pv
+
+//
+// DPI (parallel RGB on the GPIO header). The firmware sets it up from
+// config.txt (enable_dpi_lcd, dpi_timings, ...). It is fed by pixel valve
+// 0, which HVS channel 0 always feeds: there is no mux to read.
+//
+namespace dpi {
+const uint32_t PvBus = 0x7E206000;
+const unsigned HvsChannel = 0;
+const uint32_t PvClockSelect = 1;     // pv::Control's clock select; 0 is DSI0
+const uint32_t ControlBus = 0x7E208000;
+const uint32_t Enable = Bit(0);
+} // namespace dpi
 
 //
 // HDMI0 and HDMI1: the same registers in each port's own ranges, except

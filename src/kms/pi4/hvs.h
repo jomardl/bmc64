@@ -48,7 +48,11 @@ public:
 
   // Finds the running channel feeding HDMI0 (or else HDMI1) and its size,
   // and uploads the filter kernels. False if neither port is being fed.
-  bool Attach(void);
+  // With DPI, the channel feeding the DPI output is looked for first.
+  bool Attach(bool dpi = false);
+
+  // True if attached to the DPI output (GPIO header) and not an HDMI port.
+  bool IsDpi(void) const { return m_bDpi; }
 
   unsigned Port(void) const { return m_nPort; }      // 0 HDMI0, 1 HDMI1
   unsigned Channel(void) const { return m_nChannel; }
@@ -85,9 +89,14 @@ private:
   // The running channel feeding PORT's output, through its running pixel
   // valve, or false.
   bool FindChannel(unsigned port);
+  // The same for the DPI output.
+  bool FindDpiChannel(void);
+  // Uses channel CHAN if it is running and has a size.
+  bool UseChannel(unsigned chan);
 
   uintptr_t m_Base;
   unsigned m_nPort;
+  bool m_bDpi;
   unsigned m_nChannel;
   unsigned m_nWidth, m_nHeight;
   uint32_t m_nFirmwareList;    // the firmware's DISPLISTx, to restore

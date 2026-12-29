@@ -240,6 +240,10 @@ static struct menu_item *logging_destination_item;
 static int saved_logging_destination;
 static int logging_destination_was_selected;
 static int logging_destination_reboot_prompted;
+static struct menu_item *dpi_audio_item;
+static int saved_dpi_audio;
+static int dpi_audio_was_selected;
+static int dpi_audio_reboot_prompted;
 
 static const int acia_network_addresses[] = CIRCLE_ACIA_NETWORK_ADDRESS_VALUES;
 static const char *const acia_network_address_labels[] =
@@ -862,6 +866,18 @@ static void main_menu_cursor_listener(struct menu_item* parent, int new_pos) {
       0, MENU_LOGGING_DESTINATION, "Yes", "No");
   }
 
+  int dpi_audio_is_selected =
+      dpi_audio_item != NULL &&
+      new_pos == dpi_audio_item->render_index;
+  if (dpi_audio_was_selected && !dpi_audio_is_selected &&
+      dpi_audio_item->value != saved_dpi_audio &&
+      !dpi_audio_reboot_prompted) {
+    dpi_audio_reboot_prompted = 1;
+    ui_confirm_wrapped_labels("Sound output changed",
+        "The sound output has changed. You need to reboot for it to take effect. Reboot now?",
+      0, MENU_DPI_AUDIO, "Yes", "No");
+  }
+
   int webui_enabled_is_selected =
       webui_enabled_item != NULL &&
       new_pos == webui_enabled_item->render_index;
@@ -881,6 +897,7 @@ static void main_menu_cursor_listener(struct menu_item* parent, int new_pos) {
 
   network_device_was_selected = network_device_is_selected;
     logging_destination_was_selected = logging_destination_is_selected;
+  dpi_audio_was_selected = dpi_audio_is_selected;
   webui_enabled_was_selected = webui_enabled_is_selected;
   webui_pin_was_selected = webui_pin_is_selected;
 }
@@ -3091,6 +3108,14 @@ static void menu_value_changed(struct menu_item *item) {
       logging_destination_reboot_prompted = 0;
     }
     return;
+  case MENU_DPI_AUDIO:
+    if (cmdline_set_option("dpi_audio", item->value ? "true" : "false") != 0) {
+      item->value = cmdline_option_enabled("dpi_audio");
+      ui_error("Cannot save sound output");
+    } else {
+      dpi_audio_reboot_prompted = 0;
+    }
+    return;
   case MENU_COLOR_PALETTE_0:
     ui_canvas_reveal_temp(FB_LAYER_VIC);
     emux_change_palette(0, item->value);
@@ -3870,7 +3895,8 @@ static void menu_value_changed(struct menu_item *item) {
       } else {
         ui_error("Cannot save settings");
       }
-    } else if (confirmation_id == MENU_LOGGING_DESTINATION) {
+    } else if (confirmation_id == MENU_LOGGING_DESTINATION ||
+               confirmation_id == MENU_DPI_AUDIO) {
       menu_profiles_before_reboot();
       reboot();
     }
@@ -4817,6 +4843,19 @@ void build_menu(struct menu_item *root) {
 
   volume_item = ui_menu_add_range(MENU_VOLUME, parent,
       "Volume ", 0, 100, 1, 100);
+
+#if RASPPI == 4
+  // With DPI, GPIO 18 and 19 can carry the sound to a SCART cable.
+  if (!circle_gpio_enabled()) {
+    dpi_audio_item = ui_menu_add_multiple_choice(
+        MENU_DPI_AUDIO, parent, "Output (reboot)");
+    dpi_audio_item->num_choices = 2;
+    strcpy(dpi_audio_item->choices[0], "Stereo jack");
+    strcpy(dpi_audio_item->choices[1], "SCART plug");
+    dpi_audio_item->value = cmdline_option_enabled("dpi_audio");
+    saved_dpi_audio = dpi_audio_item->value;
+  }
+#endif
 
   emux_add_sound_options(parent);
 

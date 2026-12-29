@@ -7,6 +7,7 @@
 - [User Guide](USER_GUIDE.md)
 - [Raspberry Pi 4 and 5](PI4_PI5.md)
 - [Raspberry Pi 4 and 5 Limitations](LIMITATIONS_PI4_PI5.md)
+- [RGB-Pi SCART cable on the Pi 4](RGB_PI_SCART.md)
 
 ## Using BMC64
 

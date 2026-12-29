@@ -24,6 +24,8 @@
 
 #include "screen.h"
 
+#include "../viceoptions.h"
+
 #include <circle/bcm2835.h>
 #include <circle/logger.h>
 #include <circle/memory.h>
@@ -82,7 +84,17 @@ bool Pi45Screen::Initialize(void) {
     }
   }
 
-  if (!m_Hvs.Attach()) {
+#if RASPPI == 4
+  bool dpi = ViceOptions::Get()->DPIEnabled();
+  bool attached = m_Hvs.Attach(dpi);
+  if (dpi && !(attached && m_Hvs.IsDpi())) {
+    log->Write(FromScreen, LogError,
+               "The firmware isn't running the DPI output (see config.txt)");
+  }
+#else
+  bool attached = m_Hvs.Attach();
+#endif
+  if (!attached) {
     log->Write(FromScreen, LogError, "Neither HDMI port is fed by the HVS");
     return false;
   }
@@ -105,8 +117,13 @@ bool Pi45Screen::Initialize(void) {
              m_Hvs.Port(), m_Hvs.SteppingD() ? 'D' : 'C', m_Hvs.Channel(), m_Hvs.Width(),
              m_Hvs.Height(), m_bPool ? "the framebuffer" : "memory");
 #else
-  log->Write(FromScreen, LogNotice, "HDMI%u, HVS channel %u, %ux%u", m_Hvs.Port(),
-             m_Hvs.Channel(), m_Hvs.Width(), m_Hvs.Height());
+  if (m_Hvs.IsDpi()) {
+    log->Write(FromScreen, LogNotice, "DPI, HVS channel %u, %ux%u", m_Hvs.Channel(),
+               m_Hvs.Width(), m_Hvs.Height());
+  } else {
+    log->Write(FromScreen, LogNotice, "HDMI%u, HVS channel %u, %ux%u", m_Hvs.Port(),
+               m_Hvs.Channel(), m_Hvs.Width(), m_Hvs.Height());
+  }
 #endif
   m_ModeSetter.SetPort(m_Hvs.Port());
   m_bAttached = true;
@@ -229,6 +246,12 @@ bool Pi45Screen::MatchRate(double fps, unsigned audio_fs, unsigned lines) {
   if (!m_bAttached) {
     return false;
   }
+#if RASPPI == 4
+  if (m_Hvs.IsDpi()) {
+    // The firmware's dpi_timings set the frame rate.
+    return false;
+  }
+#endif
   kms::Timing current, wanted;
   if (!m_ModeSetter.Current(&current)) {
     return false;

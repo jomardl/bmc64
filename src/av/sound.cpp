@@ -26,6 +26,9 @@
 #include "sound.h"
 
 #include "hdmisound.h"
+#if RASPPI == 4
+#include "gpiosound.h"
+#endif
 
 #include <circle/logger.h>
 #include <circle/machineinfo.h>
@@ -74,6 +77,12 @@ bool Pi4Sound::Start(CSoundBaseDevice *device, const char *name) {
 
 bool Pi4Sound::Initialize(CInterruptSystem *pInterrupt, int volume, Output output) {
   SetVolume(volume);
+
+#if RASPPI == 4
+  if (output == Output::Gpio) {
+    return Start(new Pi4GpioSound(pInterrupt, kSampleRate, CHUNK_SIZE), "GPIO 18/19");
+  }
+#endif
 
 #if RASPPI >= 5
   bool has_jack = false;

@@ -67,4 +67,9 @@ typedef enum {
 int logging_get_destination(void);
 int logging_set_destination(int destination);
 
+// Options in /cmdline.txt, for settings needed before the settings file is
+// read. cmdline_set_option returns 0 if the file was saved.
+int cmdline_option_enabled(const char *name);
+int cmdline_set_option(const char *name, const char *setting);
+
 #endif

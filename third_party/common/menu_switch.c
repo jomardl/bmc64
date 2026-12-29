@@ -71,6 +71,7 @@ struct s_cfg_flags {
   int have_audio_out;
   int have_disk_partition;
   int have_enable_dpi;
+  int have_dpi_audio;
   int have_scaling_params;
   int have_scaling_params2;
   int have_raster_skip;
@@ -445,6 +446,8 @@ static void apply_override_s(char *line,
 // options are removed first:
 // cycles_per_second, cycles_per_refresh, machine_timing
 // serial, demo, audio_out, disk_partition
+// dpi_audio stays unless the entry sets it: it is the user's choice (Sound
+// menu), and has no effect without enable_dpi.
 static int apply_override_m(char *line, struct machine_entry *head,
                             struct s_cfg_flags* cfg_flags) {
   if (strlen(line) > 0 && line[0] != '#') {
@@ -480,6 +483,7 @@ static int apply_override_m(char *line, struct machine_entry *head,
       if (strcmp(key,"audio_out") == 0) { cfg_flags->have_audio_out = 1; }
       if (strcmp(key,"disk_partition") == 0) { cfg_flags->have_disk_partition = 1; }
       if (strcmp(key,"enable_dpi") == 0) { cfg_flags->have_enable_dpi = 1; }
+      if (strcmp(key,"dpi_audio") == 0) { cfg_flags->have_dpi_audio = 1; }
       if (strcmp(key,"scaling_params") == 0) { cfg_flags->have_scaling_params = 1; }
       if (strcmp(key,"scaling_params2") == 0) { cfg_flags->have_scaling_params2 = 1; }
       if (strcmp(key,"raster_skip") == 0) { cfg_flags->have_raster_skip = 1; }
@@ -572,6 +576,15 @@ static int apply_override_m(char *line, struct machine_entry *head,
     }
     if (!cfg_flags->have_enable_dpi) {
        struct machine_option* found = find_option("enable_dpi", head->options);
+       if (found) {
+          if (need_space) { strcat(replacement," "); }
+          snprintf(new_option, OPTION_SCRATCH_LEN, "%s=%s", found->key, found->value);
+          strcat(replacement, new_option);
+          need_space=1;
+       }
+    }
+    if (!cfg_flags->have_dpi_audio) {
+       struct machine_option* found = find_option("dpi_audio", head->options);
        if (found) {
           if (need_space) { strcat(replacement," "); }
           snprintf(new_option, OPTION_SCRATCH_LEN, "%s=%s", found->key, found->value);

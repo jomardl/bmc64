@@ -47,7 +47,7 @@ const unsigned LbmBase = 32768;
 } // namespace
 
 Hvs::Hvs(void)
-    : m_Base(FromBus(hvs::Bus)), m_nPort(0), m_nChannel(0), m_nWidth(0), m_nHeight(0),
+    : m_Base(FromBus(hvs::Bus)), m_nPort(0), m_bDpi(false), m_nChannel(0), m_nWidth(0), m_nHeight(0),
       m_nFirmwareList(0), m_nRegion(0), m_nKernelSmooth(0), m_nKernelSharp(0),
       m_nNextSlot(0), m_bAttached(false) {
   m_nSlot[0] = m_nSlot[1] = 0;
@@ -76,8 +76,33 @@ bool Hvs::FindChannel(unsigned port) {
   if (mux == hvs::MuxNone) {
     return false;
   }
-  uint32_t ctrl = Read(hvs::DispCtrlX(mux));
-  uint32_t mode = GetField(Read(hvs::DispStatX(mux)), hvs::StatModeHigh,
+  if (!UseChannel(mux)) {
+    return false;
+  }
+  m_nPort = port;
+  m_bDpi = false;
+  return true;
+}
+
+bool Hvs::FindDpiChannel(void) {
+  uintptr_t pv = FromBus(dpi::PvBus);
+  uint32_t control = read32(pv + pv::Control);
+  if (!(control & pv::Enable) ||
+      GetField(control, pv::ClockSelectHigh, pv::ClockSelectLow) != dpi::PvClockSelect ||
+      !(read32(pv + pv::VControl) & pv::VideoEnable) ||
+      !(read32(FromBus(dpi::ControlBus)) & dpi::Enable)) {
+    return false;
+  }
+  if (!UseChannel(dpi::HvsChannel)) {
+    return false;
+  }
+  m_bDpi = true;
+  return true;
+}
+
+bool Hvs::UseChannel(unsigned chan) {
+  uint32_t ctrl = Read(hvs::DispCtrlX(chan));
+  uint32_t mode = GetField(Read(hvs::DispStatX(chan)), hvs::StatModeHigh,
                            hvs::StatModeLow);
   if (!(ctrl & hvs::CtrlEnable) || mode != hvs::ModeRun) {
     return false;
@@ -87,19 +112,18 @@ bool Hvs::FindChannel(unsigned port) {
   if (width == 0 || height == 0) {
     return false;
   }
-  m_nPort = port;
-  m_nChannel = mux;
+  m_nChannel = chan;
   m_nWidth = width;
   m_nHeight = height;
   return true;
 }
 
-bool Hvs::Attach(void) {
+bool Hvs::Attach(bool dpi) {
   if (!(Read(hvs::DispCtrl) & Bit(31))) {
     return false;
   }
   // The port the firmware shows its picture on; HDMI0 if both.
-  if (!FindChannel(0) && !FindChannel(1)) {
+  if (!(dpi && FindDpiChannel()) && !FindChannel(0) && !FindChannel(1)) {
     return false;
   }
   m_nFirmwareList = Read(hvs::DispList(m_nChannel));

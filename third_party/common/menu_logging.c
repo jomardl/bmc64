@@ -46,7 +46,7 @@ static int copy_file(char* from, char* to) {
   return 0;
 }
 
-static int logging_option_enabled(const char *name) {
+int cmdline_option_enabled(const char *name) {
   FILE* fp = fopen("/cmdline.txt", "r");
   if (fp == NULL) {
     return 0;
@@ -76,7 +76,7 @@ static int logging_option_enabled(const char *name) {
   return enabled;
 }
 
-static int logging_set_option(const char *name, const char *setting) {
+int cmdline_set_option(const char *name, const char *setting) {
   FILE* fp = fopen("/cmdline.txt", "r");
   if (fp == NULL) {
     return 1;
@@ -188,10 +188,10 @@ int logging_get_destination(void) {
     return destination;
   }
 
-  if (logging_option_enabled("enable_file_logging")) {
+  if (cmdline_option_enabled("enable_file_logging")) {
     return LOGGING_DESTINATION_FILE;
   }
-  return logging_option_enabled("enable_serial") ? LOGGING_DESTINATION_UART :
+  return cmdline_option_enabled("enable_serial") ? LOGGING_DESTINATION_UART :
       LOGGING_DESTINATION_OFF;
 }
 
@@ -201,5 +201,5 @@ int logging_set_destination(int destination) {
       destination > LOGGING_DESTINATION_FILE) {
     return 1;
   }
-  return logging_set_option("enable_logging", settings[destination]);
+  return cmdline_set_option("enable_logging", settings[destination]);
 }

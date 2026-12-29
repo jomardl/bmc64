@@ -41,6 +41,7 @@ public:
   unsigned long GetCyclesPerSecond(void) const;
   TVCHIQSoundDestination GetAudioOut(void) const;
   bool DPIEnabled(void) const;
+  bool DPIAudioEnabled(void) const;
   void GetScalingParams(int display, int *fbw, int *fbh, int *sx, int *sy) const;
   bool GetRasterSkip(void) const;
   bool GetRasterSkip2(void) const;
@@ -72,6 +73,7 @@ private:
   unsigned long m_nCyclesPerSecond;
   TVCHIQSoundDestination m_audioOut;
   bool m_bDPIEnabled;
+  bool m_bDPIAudioEnabled;
   int m_scaling_param_fbw[2];
   int m_scaling_param_fbh[2];
   int m_scaling_param_sx[2];

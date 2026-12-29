@@ -6,8 +6,8 @@ these boards work.
 
 ## Video output
 
-- **HDMI only.** Composite and DPI (for example the VGA666 adapter) aren't
-  supported, and their `machines.txt` entries aren't offered in the
+- **No composite, and DPI on the Pi 4 only.** Composite, and on the Pi 5
+  DPI (for example the VGA666 adapter), aren't supported, and their `machines.txt` entries aren't offered in the
   machine switch menu. (The Pi 400 has no composite socket, and the Pi 5
   has composite only on test pads.)
 - **720p and 1080p.** The machine switch menu offers each machine at

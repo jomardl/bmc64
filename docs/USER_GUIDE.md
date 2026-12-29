@@ -148,7 +148,7 @@ NOTE: Even though a config is intended to be used for HDMI or Composite (never b
 
 Valid machine names are C64, C128, VIC20, PET, PLUS4 and PLUS4EMU (Rpi3, 4 and 5)
 Valid video standards are NTSC, PAL
-Valid video output types are HDMI, Composite, DPI (HDMI only on the Pi 4 and 5; see [LIMITATIONS_PI4_PI5.md](LIMITATIONS_PI4_PI5.md))
+Valid video output types are HDMI, Composite, DPI (HDMI and DPI on the Pi 4, HDMI only on the Pi 5; see [LIMITATIONS_PI4_PI5.md](LIMITATIONS_PI4_PI5.md))
 
 For HDMI, you should choose either a 50hz or 60hz mode.
 See below for notes on using DPI.
@@ -219,7 +219,7 @@ Custom HDMI modes are not supported for plus4emu yet.
 
 ### DPI (Parallel Display Interface)
 
-NOTE: DPI isn't supported on the Pi 4 and 5; see [LIMITATIONS_PI4_PI5.md](LIMITATIONS_PI4_PI5.md).
+NOTE: DPI isn't supported on the Pi 5; see [LIMITATIONS_PI4_PI5.md](LIMITATIONS_PI4_PI5.md).
 
 BMC64 v3.3 and higher supports video output via DPI. DPI is a (up to) 24-bit parallel RGB interface.  A DPI capable display device or RGB adapter board is required. You will have to match the output format to your device.  See https://www.raspberrypi.org/documentation/hardware/raspberrypi/dpi/README.md for more details.
 
@@ -250,6 +250,8 @@ Here are a couple examples you can add to machines.txt that will work with the V
 * It appears these modes are not exactly 50hz/60hz like HDMI. It's likely the case that all DPI modes will require custom timing.  See steps mentioned above for how to find the correct cycles_per_second value for your DPI mode.
 
 ** DPI uses almost all the GPIO pins. GPIO configs for things like joysticks/keyboards/buttons are disabled when enable_dpi is present in cmdline.txt
+
+*** `dpi_audio=true` puts the analog sound on GPIO 18 and 19 instead of DPI, for adapters that take it from there. Use it with `audio_out=analog` and an 18-bit format that leaves those pins free (`dpi_output_format=6`), never with 24-bit DPI. The RGB-Pi SCART cable is wired that way; without this option its sound comes from the headphone jack. The Sound menu sets it too, while a DPI mode is running. See [RGB_PI_SCART.md](RGB_PI_SCART.md).
 
 *** Special thanks goes out to github user K-rnivoro (https://github.com/K-rnivoro) for suggesting this feature.
 

@@ -64,6 +64,12 @@ static void FreeEntry(struct machine_entry *entry) {
 }
 
 static int Offered(struct machine_entry *entry) {
+#if RASPPI == 4
+  // The Pi 4's firmware sets up the DPI output (dpi_timings).
+  if (entry->video_out == BMC64_VIDEO_OUT_DPI) {
+    return 1;
+  }
+#endif
   if (entry->video_out != BMC64_VIDEO_OUT_HDMI) {
     return 0;
   }
@@ -170,7 +176,10 @@ void menu_pi45_machines(struct machine_entry **head) {
       continue;
     }
     int mode = OptionInt(entry, "hdmi_mode");
-    int mode1080 = OptionInt(entry, "hdmi_group") == 1 ? Mode1080(mode) : 0;
+    int mode1080 = entry->video_out == BMC64_VIDEO_OUT_HDMI &&
+                           OptionInt(entry, "hdmi_group") == 1
+                       ? Mode1080(mode)
+                       : 0;
     struct machine_entry *copy = NULL;
     if (mode1080 != 0 && !HasEntry(*head, entry, mode1080)) {
       copy = Copy(entry, mode1080);

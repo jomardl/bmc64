@@ -41,6 +41,7 @@ ViceOptions::ViceOptions(void)
       m_bGPIOOutputsEnabled(false),
       m_nGPIOMachineSignal(GPIO_MACHINE_SIGNAL_OFF), m_nCyclesPerSecond(0),
       m_audioOut(VCHIQSoundDestinationAuto), m_bDPIEnabled(false),
+      m_bDPIAudioEnabled(false),
       m_scaling_param_fbw{0,0}, m_scaling_param_fbh{0,0},
       m_scaling_param_sx{0,0}, m_scaling_param_sy{0,0},
       m_raster_skip(false), m_raster_skip2(false) {
@@ -153,6 +154,12 @@ ViceOptions::ViceOptions(void)
       } else {
         m_bDPIEnabled = false;
       }
+    } else if (strcmp(pOption, "dpi_audio") == 0) {
+      if (strcmp(pValue, "true") == 0 || strcmp(pValue, "1") == 0) {
+        m_bDPIAudioEnabled = true;
+      } else {
+        m_bDPIAudioEnabled = false;
+      }
     } else if (strcmp(pOption, "scaling_params") == 0 ||
                strcmp(pOption, "scaling_params2") == 0) {
       int num = 0;
@@ -238,6 +245,8 @@ bool ViceOptions::GPIOOutputsEnabled(void) const { return m_bGPIOOutputsEnabled;
 int ViceOptions::GetGPIOMachineSignal(void) const { return m_nGPIOMachineSignal; }
 
 bool ViceOptions::DPIEnabled(void) const { return m_bDPIEnabled; }
+
+bool ViceOptions::DPIAudioEnabled(void) const { return m_bDPIAudioEnabled; }
 
 int ViceOptions::GetDiskPartition(void) const { return m_disk_partition; }
 

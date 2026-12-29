@@ -30,7 +30,7 @@ OBJS += src/pi45/board.o \
 # (src/kms/pi5/), with shared filter kernels and mode calculations.
 ifeq ($(RASPPI),4)
 OBJS += src/kms/pi4/dlist.o src/kms/pi4/hvs.o src/kms/pi4/phy.o \
-        src/kms/pi4/modeset.o
+        src/kms/pi4/modeset.o src/av/gpiosound.o
 else
 OBJS += src/kms/pi5/dlist.o src/kms/pi5/hvs.o src/kms/pi5/phy.o \
         src/kms/pi5/modeset.o \

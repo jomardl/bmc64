@@ -37,8 +37,10 @@ with a display plugged in.
   whole-number scales (the C128's VDC) grow in proportion.
 - **CRT shader.** Drawn by the 3D GPU, crt-pi with its default look;
   the CRT Shader menu has Curvature, and Scaling Interpolation smooths it.
-- Composite and DPI output aren't supported, and their machines.txt entries
-  aren't offered in the machine switch menu.
+- Composite output isn't supported, nor DPI on the Pi 5, and their
+  machines.txt entries aren't offered in the machine switch menu. On the
+  Pi 4 the firmware sets up DPI from `dpi_timings`, so the frame rate is
+  the one set there.
 
 See [LIMITATIONS_PI4_PI5.md](LIMITATIONS_PI4_PI5.md) for everything these boards
 don't support.

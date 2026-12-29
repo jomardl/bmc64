@@ -1,5 +1,7 @@
 # BMC64
 
+**This fork adds RGB SCART output over GPIO on the Pi 4, for the RGB-Pi cable. See [docs/RGB_PI_SCART.md](docs/RGB_PI_SCART.md).** It is based on [BMC64](https://github.com/randyrossi/bmc64) 5.7.0.
+
 BMC64 is a bare metal C64 emulator for the Raspberry Pi Zero/2/3/4/5 models with true 50hz/60hz smooth scrolling and low latency between input & video/audio. Four other Commodore machines are available as well; C128, Vic20, Plus/4 and PET.
 
 **NOTE:** Since V3.0, all machines are all bundled into one release for all Pi models. You can switch from the 'Machine' menu.
@@ -28,7 +30,7 @@ See [Community Projects](docs/COMMUNITY_PROJECTS.md) for PCBs, cases, guides and
 
 - BMC64 supports Pi Zero, Pi Zero 2W, Pi 2, Pi 3, Pi 4 (Pi 400) and Pi 5 (Pi 500, Pi 500+) based devices. 
   - See [docs/PI4_PI5.md](docs/PI4_PI5.md) for the Pi 4 and 5.
-- The Pi 4 and 5 have HDMI output only, and fewer CRT shader options. 
+- The Pi 4 has HDMI and DPI output, the Pi 5 HDMI only, and both have fewer CRT shader options. 
   - See [docs/LIMITATIONS_PI4_PI5.md](docs/LIMITATIONS_PI4_PI5.md).
 - USB Bluetooth gamepads are not supported directly but can be connected via the 8BitDo USB Wireless Adapter 2.
 - Not all gamepads will work. Please let me know if yours doesn't.

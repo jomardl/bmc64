@@ -38,6 +38,8 @@
 # machine_timing
 # cycles_per_second
 # audio_out
+# enable_dpi
+# dpi_audio (sound on GPIO 18 and 19 with DPI)
 # scaling_params
 # scaling_params2 (for 2nd display or 80 column display)
 
@@ -169,6 +171,44 @@ machine_timing=pal-custom
 # VICE cycles_per_second is 985248, custom is 0.000913% faster
 cycles_per_second=985257
 scaling_params=384,272,768,544
+
+# RGB-Pi SCART cable (GPIO) on a 15 kHz RGB CRT, Pi Zero to 4.
+# The sound is on the headphone jack, or on the SCART plug if chosen in the
+# Sound menu (Pi 4: dpi_audio, GPIO 18 and 19). HDMI is off in this mode.
+# 15.625 kHz, 3000 x 312 in all; 46.875 MHz is 750 MHz / 16.
+[C64/PAL/DPI/RGB-Pi SCART 2304x272@50.08Hz]
+sdtv_mode=18
+hdmi_group=1
+hdmi_mode=19
+enable_dpi=true
+audio_out=analog
+enable_dpi_lcd=1
+display_default_lcd=1
+dpi_group=2
+dpi_mode=87
+dpi_output_format=6
+dpi_timings=2304 1 148 220 328 272 1 11 3 26 0 0 0 50 0 46875000 1
+machine_timing=pal-custom
+cycles_per_second=984375
+scaling_params=384,272,2304,272
+
+# The same at the C64's own frame rate, with a picture about 6% wider and 10
+# more lines.
+[C64/PAL/DPI/RGB-Pi SCART alt 1920x282@50.125Hz]
+sdtv_mode=18
+hdmi_group=1
+hdmi_mode=19
+enable_dpi=true
+audio_out=analog
+enable_dpi_lcd=1
+display_default_lcd=1
+dpi_group=2
+dpi_mode=87
+dpi_output_format=6
+dpi_timings=1920 1 56 176 208 282 1 5 2 23 0 0 0 50 0 36908040 1
+machine_timing=pal-custom
+cycles_per_second=985257
+scaling_params=384,282,1920,282
 
 #
 # C128
