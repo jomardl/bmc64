@@ -47,6 +47,23 @@ menu, move off the item and confirm the reboot. The menu shows it only while a S
 running. The choice is kept across restarts and machine switches. It is `dpi_audio=true` in
 `cmdline.txt`, and puts the sound on GPIO 18 and 19, where the cable expects it, instead of the jack.
 
+## Running from a USB stick
+
+BMC64 5.7.0 needs an SD card even when the Pi itself can start from USB. This branch can run from
+a stick, with no card in the slot:
+
+- Prepare the stick exactly like the card (FAT32, Master Boot Record, same files), and leave it
+  plugged in while BMC64 runs. ROMs, disk images, settings and machine switches are all on it. The
+  menus still call it `SD`.
+- With no usable SD card, BMC64 looks for a stick that has `machines.txt` at its top level, for up
+  to 10 seconds. Add ` boot_usb=true` to the first line of `cmdline.txt` to try the stick first,
+  which is better with a faulty card slot. If there is no such stick it still uses the SD card.
+- The Pi's own bootloader must be able to start from USB. On the Pi 4 that is the default from the
+  [3 September 2020 bootloader](https://github.com/raspberrypi/rpi-eeprom/blob/master/firmware-2711/release-notes.md)
+  on.
+
+Not confirmed on hardware yet.
+
 ## If something is wrong
 
 - Rolling or unstable picture: try the alt entry.

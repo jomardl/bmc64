@@ -823,13 +823,87 @@ int ViceStdioApp::ScanWifiAccessPoints(struct wifi_access_point *access_points,
   return 0;
 #endif
 }
-bool ViceStdioApp::Initialize(void) {
-  ViceNetworkSetStdioApp(this);
-  if (!ViceScreenApp::Initialize()) {
+
+// Circle's name for the SD card. FatFs opens the "SD:" volume through it.
+static const char kSDCardDevice[] = "emmc1";
+static const unsigned int BOOT_STICK_WAIT_US = 10000000;
+
+static void BootStickRemoved(CDevice *device, void *context) {
+  if (CDeviceNameService::Get()->GetDevice(kSDCardDevice, TRUE) == device) {
+    CDeviceNameService::Get()->RemoveDevice(kSDCardDevice, TRUE);
+  }
+}
+
+bool ViceStdioApp::StartUSB(void) {
+  if (!mUSBStarted) {
+    mUSBStarted = mUSBHCII.Initialize();
+  }
+  return mUSBStarted;
+}
+
+bool ViceStdioApp::MountSDCard(const char *fatFsVol) {
+  if (!mEMMC.Initialize()) {
+    mLogger.Write(GetKernelName(), LogWarning, "No usable SD card");
+    return false;
+  }
+  if (f_mount(&mFileSystemSD, fatFsVol, 1) != FR_OK) {
+    mLogger.Write(GetKernelName(), LogError, "Cannot mount partition: %s",
+                  fatFsVol);
+    f_mount(0, fatFsVol, 0);
+    return false;
+  }
+  return true;
+}
+
+// The stick takes over the SD card's device name, so every "SD:" path,
+// settings and machine switches included, is on the stick.
+bool ViceStdioApp::MountUSBStick(const char *fatFsVol) {
+  if (!StartUSB()) {
     return false;
   }
 
-  if (!mEMMC.Initialize()) {
+  CDeviceNameService *names = CDeviceNameService::Get();
+  char marker[VOLUME_NAME_LEN + 16];
+  snprintf(marker, sizeof marker, "%s/machines.txt", fatFsVol);
+
+  CDevice *tried[3] = {nullptr, nullptr, nullptr};
+  unsigned started_at = CTimer::GetClockTicks();
+  do {
+    // Slow sticks show up after the USB controller has started.
+    mUSBHCII.UpdatePlugAndPlay();
+
+    for (int i = 0; i < 3; i++) {
+      CDevice *stick = names->GetDevice("umsd", i + 1, TRUE);
+      if (stick == nullptr || stick == tried[i]) {
+        continue;
+      }
+      tried[i] = stick;
+
+      names->AddDevice(kSDCardDevice, stick, TRUE);
+      if (f_mount(&mFileSystemSD, fatFsVol, 1) == FR_OK &&
+          f_stat(marker, nullptr) == FR_OK) {
+        stick->RegisterRemovedHandler(BootStickRemoved, nullptr);
+        mBootStick = i;
+        mLogger.Write(GetKernelName(), LogNotice, "Running from USB stick %d",
+                      i + 1);
+        return true;
+      }
+      f_mount(0, fatFsVol, 0);
+      names->RemoveDevice(kSDCardDevice, TRUE);
+    }
+
+    CTimer::SimpleMsDelay(50);
+  } while ((unsigned)(CTimer::GetClockTicks() - started_at) <
+           BOOT_STICK_WAIT_US);
+
+  mLogger.Write(GetKernelName(), LogError,
+                "No USB stick with /machines.txt found");
+  return false;
+}
+
+bool ViceStdioApp::Initialize(void) {
+  ViceNetworkSetStdioApp(this);
+  if (!ViceScreenApp::Initialize()) {
     return false;
   }
 
@@ -853,9 +927,14 @@ bool ViceStdioApp::Initialize(void) {
 
   CGlueStdioSetPartitionForVolume(volumeName, partition, ss);
 
-  if (f_mount(&mFileSystemSD, fatFsVol, 1) != FR_OK) {
-    mLogger.Write(GetKernelName(), LogError, "Cannot mount partition: %s",
-                  fatFsVol);
+  // The SD card unless boot_usb=true, then the other one if that fails.
+  bool mounted;
+  if (mViceOptions.BootUSBEnabled()) {
+    mounted = MountUSBStick(fatFsVol) || MountSDCard(fatFsVol);
+  } else {
+    mounted = MountSDCard(fatFsVol) || MountUSBStick(fatFsVol);
+  }
+  if (!mounted) {
     return false;
   }
 
@@ -864,7 +943,7 @@ bool ViceStdioApp::Initialize(void) {
   // high-speed (SDR25) mode runs the bus near 50 MHz, the default near 25 MHz.
   // Reads one documented BCM2835 register - no card I/O, no Circle patch.
 #if RASPPI <= 3
-  {
+  if (mBootStick < 0) {
     unsigned cdiv = read32(ARM_SDHOST_BASE + 0x0c) & 0x7ff;
     unsigned sd_khz =
         mMachineInfo.GetClockRate(CLOCK_ID_CORE) / ((cdiv + 2) * 1000);
@@ -942,11 +1021,7 @@ bool ViceStdioApp::Initialize(void) {
 #endif
 
   // This takes 1.5 seconds to init.
-  if (!mUSBHCII.Initialize()) {
-    return false;
-  }
-
-  return true;
+  return StartUSB();
 }
 
 void ViceStdioApp::Cleanup(void) {
@@ -986,6 +1061,11 @@ void ViceStdioApp::circle_find_usb(int (*usb)[3]) {
   (*usb)[1] = usb2 ? 1 : 0;
   CDevice* usb3 = CDeviceNameService::Get()->GetDevice ("umsd3", TRUE);
   (*usb)[2] = usb3 ? 1 : 0;
+
+  // Already mounted as "SD:". A second mount would corrupt it.
+  if (mBootStick >= 0) {
+    (*usb)[mBootStick] = 0;
+  }
 }
 
 // The USB sticks' volumes, each mounted at most once whether the menu or
@@ -995,7 +1075,7 @@ static const char *const kUSBVolumes[3] = {"USB:", "USB2:", "USB3:"};
 static volatile int s_usb_mount_state[3];
 
 int ViceStdioApp::circle_mount_usb(int usb) {
-  if (usb < 0 || usb > 2) {
+  if (usb < 0 || usb > 2 || usb == mBootStick) {
     return 0;
   }
   for (;;) {

@@ -42,6 +42,7 @@ ViceOptions::ViceOptions(void)
       m_nGPIOMachineSignal(GPIO_MACHINE_SIGNAL_OFF), m_nCyclesPerSecond(0),
       m_audioOut(VCHIQSoundDestinationAuto), m_bDPIEnabled(false),
       m_bDPIAudioEnabled(false),
+      m_bBootUSBEnabled(false),
       m_scaling_param_fbw{0,0}, m_scaling_param_fbh{0,0},
       m_scaling_param_sx{0,0}, m_scaling_param_sy{0,0},
       m_raster_skip(false), m_raster_skip2(false) {
@@ -160,6 +161,12 @@ ViceOptions::ViceOptions(void)
       } else {
         m_bDPIAudioEnabled = false;
       }
+    } else if (strcmp(pOption, "boot_usb") == 0) {
+      if (strcmp(pValue, "true") == 0 || strcmp(pValue, "1") == 0) {
+        m_bBootUSBEnabled = true;
+      } else {
+        m_bBootUSBEnabled = false;
+      }
     } else if (strcmp(pOption, "scaling_params") == 0 ||
                strcmp(pOption, "scaling_params2") == 0) {
       int num = 0;
@@ -247,6 +254,8 @@ int ViceOptions::GetGPIOMachineSignal(void) const { return m_nGPIOMachineSignal;
 bool ViceOptions::DPIEnabled(void) const { return m_bDPIEnabled; }
 
 bool ViceOptions::DPIAudioEnabled(void) const { return m_bDPIAudioEnabled; }
+
+bool ViceOptions::BootUSBEnabled(void) const { return m_bBootUSBEnabled; }
 
 int ViceOptions::GetDiskPartition(void) const { return m_disk_partition; }
 

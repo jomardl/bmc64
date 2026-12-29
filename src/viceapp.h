@@ -314,7 +314,7 @@ public:
           mEMMC(&mInterrupt, &mTimer, &mActLED), mNetworkDevice(0),
           mTimezoneOffsetMinutes(0), mWebUiEnabled(0), mWebUiPin{},
           mWLAN(nullptr), mNet(nullptr), mWPASupplicant(nullptr),
-          mNetworkStatus(0) {}
+          mNetworkStatus(0), mUSBStarted(false), mBootStick(-1) {}
 
   virtual bool Initialize(void);
   virtual void Cleanup(void);
@@ -332,6 +332,12 @@ public:
                            unsigned int max_access_points);
 
 private:
+  // Mount the volume BMC64 runs from ("SD:") from the SD card, or from the
+  // first USB stick that has /machines.txt.
+  bool MountSDCard(const char *fatFsVol);
+  bool MountUSBStick(const char *fatFsVol);
+  bool StartUSB(void);
+
   // Must be called after fatfs/stdio has been initialized
   // This routine loads the bootstat.txt file and passes the
   // information along to stdio so it can bypass the disk
@@ -358,6 +364,9 @@ protected:
   CNetSubSystem *mNet;
   CWPASupplicant *mWPASupplicant;
   int mNetworkStatus;
+  bool mUSBStarted;
+  // The USB stick (0-2) mounted as "SD:", or -1 when running from the card.
+  int mBootStick;
   FATFS mFileSystemSD;
   FATFS mFileSystemUSB1;
   FATFS mFileSystemUSB2;
