@@ -16,8 +16,8 @@ You need the original RGB-Pi cable, a Pi 4 and your own C64 ROMs.
 1. Format the card as FAT32 with a Master Boot Record.
 2. Copy the [BMC64 5.7.0 release](https://github.com/randyrossi/bmc64/releases/tag/v5.7.0) to its
    top level.
-3. Download the zip from [this fork's release](https://github.com/jomardl/bmc64/releases/tag/rgb-pi-scart-5.7.0)
-   and copy its four files over the ones on the card: `kernel8.img`, `machines.txt`, `config.txt`
+3. Download [bmc64-5.7.0-rgb-pi-scart.zip](https://github.com/jomardl/bmc64/raw/rgb-pi-scart/download/bmc64-5.7.0-rgb-pi-scart.zip)
+   (built from this branch, no ROMs) and copy its four files over the ones on the card: `kernel8.img`, `machines.txt`, `config.txt`
    and `cmdline.txt`.
 4. Put your ROMs in `C64/` on the card, named `kernal`, `basic`, `chargen` and `d1541II`.
    They are copyrighted and not included. See [INSTALLATION.md](INSTALLATION.md#rom-files).

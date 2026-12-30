@@ -1,6 +1,6 @@
 # BMC64
 
-**This fork adds RGB SCART output over GPIO on the Pi 4, for the RGB-Pi cable. See [docs/RGB_PI_SCART.md](docs/RGB_PI_SCART.md).** It is based on [BMC64](https://github.com/randyrossi/bmc64) 5.7.0.
+**This fork adds RGB SCART output over GPIO on the Pi 4, for the RGB-Pi cable. See [docs/RGB_PI_SCART.md](docs/RGB_PI_SCART.md) for the ready-made kernel and how to install it.** It is based on [BMC64](https://github.com/randyrossi/bmc64) 5.7.0.
 
 BMC64 is a bare metal C64 emulator for the Raspberry Pi Zero/2/3/4/5 models with true 50hz/60hz smooth scrolling and low latency between input & video/audio. Four other Commodore machines are available as well; C128, Vic20, Plus/4 and PET.
 
