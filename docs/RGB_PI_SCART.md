@@ -5,8 +5,9 @@ original RGB-Pi SCART cable (the one that plugs onto the GPIO header). Sound com
 stereo jack, or optionally the SCART plug. The RGB-Pi 2 is a different product, an HDMI to SCART
 adapter, and doesn't need this.
 
-**Status:** C64 PAL only. The RGB picture works on a Pi 4. Sound, on the jack or through the
-SCART plug, has not been confirmed on hardware yet.
+**Status:** C64 PAL only. The RGB picture and sound on the stereo jack are confirmed on a Pi 4,
+running from an SD card. Sound through the SCART plug and running from a USB stick have not been
+confirmed on hardware yet.
 
 ## Build
 
