@@ -64,6 +64,10 @@ public:
   bool Set(Hvs &hvs, const Timing &timing, unsigned audio_fs,
            void (*reinstall)(void *), void *param);
 
+  // Sets the HDMI sound's clock for a custom mode the firmware set, which
+  // runs at FPS (Set() does it for the modes BMC64 knows).
+  void MatchAudio(double fps, unsigned audio_fs);
+
 private:
   bool ReadEdidBlock(unsigned b, bool by_display, uint8_t block[128]);
   bool Apply(Hvs &hvs, const Timing &timing, bool hdmi_sink, unsigned audio_fs,

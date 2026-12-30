@@ -134,6 +134,32 @@ bool ModeSetter::Current(Timing *timing) {
   return true;
 }
 
+// HDMI sound's clock regeneration for a mode the firmware set and BMC64
+// doesn't switch (hdmi_timings), running at FPS: the pixel clock is worked
+// out from the pixel valve's totals, as the sound driver's own estimate (the
+// BVB clock) is only near it in the standard modes.
+void ModeSetter::MatchAudio(double fps, unsigned audio_fs) {
+  if (!(Rd(m_Pv + pv::Control) & pv::Enable) || fps < 45.0 || fps > 65.0) {
+    return;
+  }
+  uint32_t horza = Rd(m_Pv + pv::HorzA), horzb = Rd(m_Pv + pv::HorzB);
+  uint32_t verta = Rd(m_Pv + pv::VertA), vertb = Rd(m_Pv + pv::VertB);
+  unsigned h_total = (GetField(horzb, 31, 16) + GetField(horzb, 15, 0) +
+                      GetField(horza, 15, 0) + GetField(horza, 31, 16)) * pv::PixelsPerClock;
+  unsigned v_total = GetField(vertb, 31, 16) + GetField(vertb, 15, 0) +
+                     GetField(verta, 15, 0) + GetField(verta, 31, 16);
+  uint32_t pixel_hz = (uint32_t)(fps * h_total * v_total + 0.5);
+  uint32_t crp = Rd(m_Core + hdmi::CrpCfg);
+  uint32_t cts = AudioCts(pixel_hz, crp & 0xFFFFF, audio_fs);
+  if (!(crp & Bit(24)) || cts == 0) {
+    return;   // no HDMI sound
+  }
+  CLogger::Get()->Write(FromModeSet, LogNotice, "HDMI sound: %u Hz pixel clock, CTS %u (was %u)",
+                        pixel_hz, cts, Rd(m_Core + hdmi::Cts0));
+  Wr(m_Core + hdmi::Cts0, cts);
+  Wr(m_Core + hdmi::Cts1, cts);
+}
+
 // Block B of the port's EDID, through the tag for a
 // given display (BY_DISPLAY), or the older tag for the default display.
 bool ModeSetter::ReadEdidBlock(unsigned b, bool by_display, uint8_t block[128]) {

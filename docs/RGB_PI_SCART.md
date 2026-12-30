@@ -40,9 +40,26 @@ override the ones in `machines.txt`.
 
 The alt picture is about 6% wider, with 10 more lines.
 
+## 15 kHz over HDMI
+
+The menu entry `C64 / PAL / HDMI / CRT 15kHz 2304x272@50.08Hz` sends the same timing and picture as
+the first SCART entry out of the HDMI port. It is for a 15 kHz CRT behind an HDMI to RGB, SCART or
+VGA adapter that passes the timing through without scaling it. It needs no RGB-Pi cable, and it is
+not for normal HDMI displays. Not confirmed on a Pi 4 yet, and not in the ready-made zip: build this
+branch.
+
+- **Switching:** pick the entry in the machine switch menu, power off, connect the adapter and power
+  on. Pick an RGB-Pi entry to go back.
+- **Resetting:** Ctrl+F7 goes back to 720p, which a 15 kHz CRT can't show. Disconnect the CRT first.
+- **Sound:** it goes over HDMI, or to the stereo jack if the adapter doesn't report that it takes
+  sound. To force the jack, add `audio_out=analog` to the entry in `machines.txt` and pick it again.
+
+This branch also sets the HDMI sound clock from the custom mode's real pixel clock, on the Pi 4.
+BMC64 5.7.0 only does that for 720p and 1080p.
+
 ## Sound
 
-The entries use `audio_out=analog`, so the sound is on the Pi 4's 3.5 mm stereo jack. The Pi 400
+The RGB-Pi entries use `audio_out=analog`, so the sound is on the Pi 4's 3.5 mm stereo jack. The Pi 400
 has no jack.
 
 To send it through the SCART plug instead, choose `Sound` > `Output (reboot)` > `SCART plug` in the

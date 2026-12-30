@@ -254,6 +254,10 @@ bool Pi45Screen::MatchRate(double fps, unsigned audio_fs, unsigned lines) {
 #endif
   kms::Timing current, wanted;
   if (!m_ModeSetter.Current(&current)) {
+#if RASPPI == 4
+    // A custom mode (hdmi_timings): the firmware's frame rate is kept.
+    m_ModeSetter.MatchAudio(fps, audio_fs);
+#endif
     return false;
   }
   if (m_nFirmwareWidth == 0) {

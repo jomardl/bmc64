@@ -172,6 +172,19 @@ machine_timing=pal-custom
 cycles_per_second=985257
 scaling_params=384,272,768,544
 
+# 15 kHz over HDMI, for a CRT behind an HDMI to RGB, SCART or VGA adapter that
+# passes the timing through, Pi Zero to 4. Not for normal HDMI displays.
+# The timing and picture are those of the first SCART entry below.
+[C64/PAL/HDMI/CRT 15kHz 2304x272@50.08Hz]
+disable_overscan=1
+sdtv_mode=18
+hdmi_group=2
+hdmi_mode=87
+hdmi_timings=2304 1 148 220 328 272 1 11 3 26 0 0 0 50 0 46875000 1
+machine_timing=pal-custom
+cycles_per_second=984375
+scaling_params=384,272,2304,272
+
 # RGB-Pi SCART cable (GPIO) on a 15 kHz RGB CRT, Pi Zero to 4.
 # The sound is on the headphone jack, or on the SCART plug if chosen in the
 # Sound menu (Pi 4: dpi_audio, GPIO 18 and 19). HDMI is off in this mode.
