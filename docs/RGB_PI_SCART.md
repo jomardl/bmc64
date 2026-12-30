@@ -9,22 +9,24 @@ adapter, and doesn't need this.
 running from an SD card. Sound through the SCART plug and running from a USB stick have not been
 confirmed on hardware yet.
 
-## Build
-
-See [BUILDING.md](BUILDING.md); the command is `./make_all.sh pi4`. The kernel is
-`kernel8-rpi4.img`; on the card it is named `kernel8.img`.
-
 ## Install
 
+You need the original RGB-Pi cable, a Pi 4 and your own C64 ROMs.
+
 1. Format the card as FAT32 with a Master Boot Record.
-2. Copy the [BMC64 5.7.0 release](https://github.com/randyrossi/bmc64/releases/tag/v5.7.0) to it,
-   then replace `kernel8.img` with the one built here and `machines.txt` with
-   [sdcard/machines.txt](../sdcard/machines.txt).
-3. Put your own C64 ROMs in `C64/` on the card, named `kernal`, `basic`, `chargen` and `d1541II`.
+2. Copy the [BMC64 5.7.0 release](https://github.com/randyrossi/bmc64/releases/tag/v5.7.0) to its
+   top level.
+3. Download the zip from [this fork's release](https://github.com/jomardl/bmc64/releases/tag/rgb-pi-scart-5.7.0)
+   and copy its four files over the ones on the card: `kernel8.img`, `machines.txt`, `config.txt`
+   and `cmdline.txt`.
+4. Put your ROMs in `C64/` on the card, named `kernal`, `basic`, `chargen` and `d1541II`.
    They are copyrighted and not included. See [INSTALLATION.md](INSTALLATION.md#rom-files).
-4. Boot on HDMI, without the SCART cable. In the machine switch menu pick
-   `C64 / PAL / DPI / RGB-Pi SCART 2304x272@50.08Hz`.
-5. Power off, unplug HDMI, fit the SCART cable, power on.
+5. Leave HDMI unplugged, fit the SCART cable and power on. It starts on
+   `RGB-Pi SCART 2304x272@50.08Hz`.
+
+To start on HDMI instead, keep the stock `config.txt` and `cmdline.txt`. Then pick
+`C64 / PAL / DPI / RGB-Pi SCART 2304x272@50.08Hz` in the machine switch menu, power off, unplug HDMI,
+fit the SCART cable and power on.
 
 Don't bring over a `settings.txt` from another setup: its scaling and H Center settings
 override the ones in `machines.txt`.
@@ -65,6 +67,11 @@ a stick, with no card in the slot:
   on.
 
 Not confirmed on hardware yet.
+
+## Build
+
+See [BUILDING.md](BUILDING.md); the command is `./make_all.sh pi4`. The kernel is
+`kernel8-rpi4.img`; on the card it is named `kernel8.img`.
 
 ## If something is wrong
 
