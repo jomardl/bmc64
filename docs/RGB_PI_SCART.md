@@ -6,8 +6,8 @@ stereo jack, or optionally the SCART plug. The RGB-Pi 2 is a different product, 
 adapter, and doesn't need this.
 
 **Status:** C64 PAL only. The RGB picture and sound on the stereo jack are confirmed on a Pi 4,
-running from an SD card. Sound through the SCART plug and running from a USB stick have not been
-confirmed on hardware yet.
+running from an SD card, with commit def68500. The kernel in the zip is newer: it adds running from
+a USB stick, and has not been confirmed on hardware yet. Nor has sound through the SCART plug.
 
 ## Install
 
